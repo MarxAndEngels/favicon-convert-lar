@@ -48,9 +48,9 @@
                         </div>
                         <ul class="output-list">
                             <li><span class="type-icon">SVG</span><div><strong>favicon.svg + mask-icon.svg</strong></div><span class="check">✓</span></li>
-                            <li><span class="type-icon">ICO</span><div><strong>favicon.ico</strong><small>32×32, 64×64</small></div><span class="check">✓</span></li>
-                            <li><span class="type-icon">PNG</span><div><strong>Apple, Google и Maskable</strong><small>120, 180, 192, 512 px</small></div><span class="check">✓</span></li>
-                            <li><span class="type-icon">JSON</span><div><strong>manifest.json</strong><small>Название и адрес приложения</small></div><span class="check">✓</span></li>
+                            <li><span class="type-icon">ICO</span><div><strong>favicon.ico</strong></div><span class="check">✓</span></li>
+                            <li><span class="type-icon">PNG</span><div><strong>Apple, Google и Maskable</strong></div><span class="check">✓</span></li>
+                            <li><span class="type-icon">JSON</span><div><strong>manifest.json</strong></div><span class="check">✓</span></li>
                         </ul>
                     </section>
                     <section class="card social-card">
