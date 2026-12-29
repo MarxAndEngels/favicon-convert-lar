@@ -45,16 +45,19 @@
                 <span class="flow-arrow">→</span>
                 <div><span class="format-box target-format">{{ $tool === 'compress-images' ? 'Тот же' : 'WebP' }}</span><small>Результат</small></div>
             </div>
-            <div class="quality-field">
-                <label for="quality">Качество <output for="quality" id="quality-value">80%</output></label>
-                <input type="range" min="20" max="100" step="1" value="80" name="quality" id="quality" style="--range-progress:75%">
-                <div class="quality-labels"><span>Меньше размер</span><span>Выше качество</span></div>
-            </div>
-            <div class="quality-presets">
-                <button type="button" data-quality="60">Компактно</button>
-                <button type="button" data-quality="80" class="chosen">Баланс</button>
-                <button type="button" data-quality="100">Максимум</button>
-            </div>
+            <fieldset class="quality-field">
+                <legend>Качество</legend>
+                <div class="quality-presets">
+                    <label class="quality-option">
+                        <input type="radio" name="quality" value="60">
+                        <span><strong>Компактно</strong><small>60% · меньше размер</small></span>
+                    </label>
+                    <label class="quality-option">
+                        <input type="radio" name="quality" value="80" checked>
+                        <span><strong>Баланс</strong><small>80% · хорошее качество</small></span>
+                    </label>
+                </div>
+            </fieldset>
             <p class="field-note">{{ $tool === 'compress-images' ? 'Для GIF, SVG и некоторых форматов используется оптимизация без изменения пикселей. Уже оптимизированные файлы сохраняются как есть.' : 'Размеры и пропорции изображений сохраняются, а прозрачность PNG остаётся прозрачной.' }}</p>
         </section>
 

@@ -4,7 +4,7 @@ const dropzone = document.querySelector('#image-dropzone');
 const list = document.querySelector('#image-list');
 const listHeading = document.querySelector('#image-list-heading');
 const rowTemplate = document.querySelector('#image-row-template');
-const quality = document.querySelector('#quality');
+const qualityOptions = form.querySelectorAll('input[name="quality"]');
 const status = document.querySelector('#image-status');
 const processButton = document.querySelector('#process-images');
 const processLabel = document.querySelector('#process-label');
@@ -25,14 +25,6 @@ function showStatus(message, type = '') {
     status.textContent = message;
     status.className = 'status ' + type;
     status.hidden = !message;
-}
-
-function updateQuality() {
-    document.querySelector('#quality-value').textContent = quality.value + '%';
-    quality.style.setProperty('--range-progress', ((quality.value - 20) / 80 * 100) + '%');
-    document.querySelectorAll('[data-quality]').forEach(button => {
-        button.classList.toggle('chosen', button.dataset.quality === quality.value);
-    });
 }
 
 function updateSummary() {
@@ -133,9 +125,9 @@ function addFiles(files) {
 function setBusy(next) {
     busy = next;
     input.disabled = busy;
-    quality.disabled = busy;
     clearImages.disabled = busy;
-    document.querySelectorAll('[data-quality], .image-remove').forEach(button => { button.disabled = busy; });
+    qualityOptions.forEach(option => { option.disabled = busy; });
+    document.querySelectorAll('.image-remove').forEach(button => { button.disabled = busy; });
     processLabel.textContent = busy ? 'Обрабатываем изображения…' : initialLabel;
     updateSummary();
 }
@@ -143,7 +135,7 @@ function setBusy(next) {
 async function processItem(item) {
     const data = new FormData();
     data.set('_token', form.querySelector('[name="_token"]').value);
-    data.set('quality', quality.value);
+    data.set('quality', form.querySelector('input[name="quality"]:checked').value);
     data.set('image', item.file);
     item.row.querySelector('.image-meta').textContent = formatBytes(item.file.size) + ' · Обработка…';
 
@@ -229,12 +221,6 @@ dropzone.addEventListener('drop', event => {
 clearImages.addEventListener('click', () => {
     if (!busy) [...items].forEach(removeItem);
 });
-quality.addEventListener('input', updateQuality);
-document.querySelectorAll('[data-quality]').forEach(button => button.addEventListener('click', () => {
-    quality.value = button.dataset.quality;
-    updateQuality();
-}));
-
 // Build a ZIP with stored entries because the images are already compressed.
 const crcTable = Array.from({length: 256}, (_, index) => {
     let value = index;
@@ -319,5 +305,4 @@ downloadAll.addEventListener('click', async () => {
     }
 });
 
-updateQuality();
 updateSummary();
