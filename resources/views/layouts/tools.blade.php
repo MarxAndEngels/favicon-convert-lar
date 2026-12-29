@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f6f7fb">
+    <title>@yield('title') — Сайт-Конвертор</title>
+    <link rel="stylesheet" href="/favicon-studio.css">
+</head>
+<body>
+<div class="app">
+    <aside class="sidebar">
+        <a class="brand" href="{{ route('favicon.index', absolute: false) }}" aria-label="Сайт-Конвертор — главная">
+            <span class="brand-icon" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+            <span><span class="brand-prefix">Сайт-</span>Конвертор</span>
+        </a>
+        <div class="nav-caption">ИНСТРУМЕНТЫ</div>
+        <nav class="tool-nav" aria-label="Конвертеры">
+            @php($currentTool = $tool ?? 'favicon')
+            <a class="nav-item {{ $currentTool === 'favicon' ? 'active' : '' }}" href="{{ route('favicon.index', absolute: false) }}" @if($currentTool === 'favicon') aria-current="page" @endif><span class="nav-icon">✦</span>Генератор фавиконок @if($currentTool === 'favicon')<span class="active-dot"></span>@endif</a>
+            @foreach (['png-to-webp' => ['▧', 'PNG в WebP'], 'jpg-to-webp' => ['◈', 'JPG в WebP'], 'compress-images' => ['↘', 'Сжатие изображений']] as $key => $navigation)
+                <a class="nav-item {{ $currentTool === $key ? 'active' : '' }}" href="{{ route('images.show', ['tool' => $key], false) }}" @if($currentTool === $key) aria-current="page" @endif><span class="nav-icon">{{ $navigation[0] }}</span>{{ $navigation[1] }} @if($currentTool === $key)<span class="active-dot"></span>@endif</a>
+            @endforeach
+        </nav>
+        <div class="sidebar-bottom"><span class="privacy-mark">✓</span><div><strong>Без хранения файлов</strong><small>Данные удаляются после обработки.</small></div></div>
+    </aside>
+
+    <main>
+        <header class="topbar"><div class="breadcrumb">Инструменты <span>/</span> @yield('breadcrumb')</div><span class="top-label"><span></span> Бесплатный инструмент</span></header>
+        <div class="content">
+            @yield('content')
+            <footer><span>Сайт-Конвертор</span><span>Сделано для удобной работы с файлами.</span></footer>
+        </div>
+    </main>
+</div>
+@yield('scripts')
+</body>
+</html>

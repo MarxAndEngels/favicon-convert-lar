@@ -1,0 +1,19 @@
+services:
+  app:
+    build:
+      context: .
+      args:
+        INSTALL_DEV: "true"
+    ports:
+      - "127.0.0.1:8000:10000"
+    volumes:
+      - .:/var/www/html
+    command:
+      - /bin/sh
+      - -ec
+      - |
+        composer install --no-interaction --prefer-dist
+        if [ ! -f .env ]; then cp .env.example .env; fi
+        if grep -qx 'APP_KEY=' .env; then php artisan key:generate; fi
+        chmod -R a+rwX storage bootstrap/cache
+        exec apache2-foreground
