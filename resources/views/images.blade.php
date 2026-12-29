@@ -4,15 +4,16 @@
 @section('breadcrumb', $settings['title'])
 
 @section('content')
+@php($maxImages = 20)
 <section class="intro">
     <div class="eyebrow"><span>✦</span> РАБОТА С ИЗОБРАЖЕНИЯМИ</div>
     <h1>{{ $settings['title'] }}<span>.</span></h1>
     <p>{{ $settings['description'] }}</p>
 </section>
-<form id="image-form" class="workspace image-workspace" action="{{ route('images.store', ['tool' => $tool], false) }}" method="post" enctype="multipart/form-data" data-tool="{{ $tool }}">
+<form id="image-form" class="workspace image-workspace" action="{{ route('images.store', ['tool' => $tool], false) }}" method="post" enctype="multipart/form-data" data-tool="{{ $tool }}" data-max-files="{{ $maxImages }}">
     @csrf
     <section class="card generator">
-        <div class="card-heading"><div><span class="step">01</span><h2>Загрузите изображения</h2></div><span class="small-tag" id="file-count">0 / 10</span></div>
+        <div class="card-heading"><div><span class="step">01</span><h2>Загрузите изображения</h2></div><span class="small-tag" id="file-count">0 / {{ $maxImages }}</span></div>
         <input type="file" id="image-input" class="file-input" accept="{{ $settings['accept'] }}" multiple aria-label="Загрузить изображения">
         <label id="image-dropzone" class="dropzone image-dropzone" for="image-input" tabindex="0">
             <span class="upload-icon" aria-hidden="true">
@@ -20,7 +21,7 @@
             </span>
             <span class="drop-title"><span class="desktop-upload-copy">Перетащите изображения сюда</span><span class="mobile-upload-copy">Выберите изображения</span></span>
             <span class="drop-subtitle"><span class="desktop-upload-copy">или <b>выберите файлы</b> на компьютере</span><span class="mobile-upload-copy">Нажмите, чтобы открыть фото и файлы</span></span>
-            <span class="file-limit">До 10 изображений за один раз.<br>Максимальный размер каждого изображения — 15 МБ.</span>
+            <span class="file-limit">До {{ $maxImages }} изображений за один раз.<br>Максимальный размер каждого изображения — 15 МБ.</span>
         </label>
         <div id="image-list-heading" class="image-list-heading" hidden><h3>Выбранные изображения</h3><button type="button" class="text-button" id="clear-images">Очистить список</button></div>
         <div id="image-list" class="image-list" aria-live="polite"></div>

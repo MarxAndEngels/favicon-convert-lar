@@ -12,8 +12,10 @@ const initialLabel = processLabel.textContent;
 const downloadAll = document.querySelector('#download-all');
 const clearImages = document.querySelector('#clear-images');
 const tool = form.dataset.tool;
+const maxFiles = Number(form.dataset.maxFiles);
 const items = [];
 let busy = false;
+let archiving = false;
 
 function formatBytes(bytes) {
     if (bytes < 1024) return bytes + ' Б';
@@ -34,7 +36,7 @@ function updateSummary() {
     const allOriginal = items.reduce((sum, item) => sum + item.file.size, 0);
     const savings = before ? Math.round((before - after) / before * 100) : 0;
 
-    document.querySelector('#file-count').textContent = items.length + ' / 10';
+    document.querySelector('#file-count').textContent = items.length + ' / ' + maxFiles;
     document.querySelector('#total-before').textContent = items.length ? formatBytes(completed.length ? before : allOriginal) : '—';
     document.querySelector('#total-after').textContent = completed.length ? formatBytes(after) : '—';
     document.querySelector('#total-savings').textContent = completed.length ? (savings < 0 ? '+' + Math.abs(savings) + '% размер' : savings + '%') : '—';
@@ -46,7 +48,7 @@ function updateSummary() {
     listHeading.hidden = items.length === 0;
     processButton.disabled = busy || items.length === 0;
     downloadAll.hidden = completed.length < 2;
-    downloadAll.disabled = busy;
+    downloadAll.disabled = busy || archiving;
 }
 
 function clearResult(item) {
@@ -99,8 +101,8 @@ function addFiles(files) {
             continue;
         }
 
-        if (items.length >= 10) {
-            errors.push('Можно добавить не более 10 файлов.');
+        if (items.length >= maxFiles) {
+            errors.push('Можно добавить не более ' + maxFiles + ' файлов.');
             break;
         }
 
@@ -228,9 +230,20 @@ const crcTable = Array.from({length: 256}, (_, index) => {
     return value >>> 0;
 });
 
-function crc32(bytes) {
+async function crc32(blob) {
     let crc = 0xffffffff;
-    for (const value of bytes) crc = crcTable[(crc ^ value) & 255] ^ (crc >>> 8);
+    const reader = blob.stream().getReader();
+
+    try {
+        while (true) {
+            const {done, value: bytes} = await reader.read();
+            if (done) break;
+            for (const value of bytes) crc = crcTable[(crc ^ value) & 255] ^ (crc >>> 8);
+        }
+    } finally {
+        reader.releaseLock();
+    }
+
     return (crc ^ 0xffffffff) >>> 0;
 }
 
@@ -260,20 +273,21 @@ async function createZip(results) {
         for (let suffix = 2; names.has(unique.toLowerCase()); suffix++) unique = base + '-' + suffix + extension;
         names.add(unique.toLowerCase());
         const name = encoder.encode(unique);
-        const bytes = new Uint8Array(await item.result.arrayBuffer());
-        const checksum = crc32(bytes);
+        const blob = item.result;
+        const checksum = await crc32(blob);
+        const size = blob.size;
 
         const local = zipHeader(30, [
             [0,4,0x04034b50], [4,2,20], [6,2,0x800], [12,2,33], [14,4,checksum],
-            [18,4,bytes.length], [22,4,bytes.length], [26,2,name.length],
+            [18,4,size], [22,4,size], [26,2,name.length],
         ]);
         const central = zipHeader(46, [
             [0,4,0x02014b50], [4,2,20], [6,2,20], [8,2,0x800], [14,2,33],
-            [16,4,checksum], [20,4,bytes.length], [24,4,bytes.length], [28,2,name.length], [42,4,offset],
+            [16,4,checksum], [20,4,size], [24,4,size], [28,2,name.length], [42,4,offset],
         ]);
-        entries.push(local, name, bytes);
+        entries.push(local, name, blob);
         directory.push(central, name);
-        offset += local.length + name.length + bytes.length;
+        offset += local.length + name.length + size;
         directorySize += central.length + name.length;
     }
 
@@ -286,9 +300,10 @@ async function createZip(results) {
 }
 
 downloadAll.addEventListener('click', async () => {
-    const completed = items.filter(item => item.result);
-    if (busy || completed.length < 2) return;
+    const completed = items.filter(item => item.result).map(({filename, result}) => ({filename, result}));
+    if (busy || archiving || completed.length < 2) return;
 
+    archiving = true;
     downloadAll.disabled = true;
     try {
         const archive = await createZip(completed);
@@ -301,7 +316,8 @@ downloadAll.addEventListener('click', async () => {
     } catch {
         showStatus('Не удалось создать ZIP. Скачайте изображения по отдельности.', 'error');
     } finally {
-        downloadAll.disabled = false;
+        archiving = false;
+        updateSummary();
     }
 });
 
