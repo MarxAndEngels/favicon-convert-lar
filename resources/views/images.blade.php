@@ -54,7 +54,7 @@
                     </label>
                     <label class="quality-option">
                         <input type="radio" name="quality" value="80" checked>
-                        <span><strong>Баланс</strong><small>80% · хорошее качество</small></span>
+                        <span><strong>Баланс</strong><small>Стандарт</small></span>
                     </label>
                 </div>
             </fieldset>
