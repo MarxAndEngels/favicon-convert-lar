@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <title>Сайт-Конвертор</title>
+  <style>
+    @media (prefers-color-scheme: dark) {
+      .tile { fill: #8070ee; }
+    }
+  </style>
+  <g transform="rotate(-7 32 32)">
+    <rect class="tile" x="4" y="4" width="56" height="56" rx="18" fill="#6758dc"/>
+    <g fill="#ffffff">
+      <rect x="17" y="17" width="13" height="13" rx="3"/>
+      <rect x="34" y="17" width="13" height="13" rx="3" opacity=".48"/>
+      <rect x="17" y="34" width="13" height="13" rx="3" opacity=".67"/>
+      <rect x="34" y="34" width="13" height="13" rx="3"/>
+    </g>
+  </g>
+</svg>
