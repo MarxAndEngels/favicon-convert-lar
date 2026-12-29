@@ -10,12 +10,18 @@
 <body>
 <div class="app">
     <aside class="sidebar">
-        <a class="brand" href="{{ route('favicon.index', absolute: false) }}" aria-label="Сайт-Конвертор — главная">
-            <span class="brand-icon" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-            <span><span class="brand-prefix">Сайт-</span>Конвертор</span>
-        </a>
+        <div class="sidebar-header">
+            <a class="brand" href="{{ route('favicon.index', absolute: false) }}" aria-label="Сайт-Конвертор — главная">
+                <span class="brand-icon" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+                <span><span class="brand-prefix">Сайт-</span>Конвертор</span>
+            </a>
+            <button type="button" class="mobile-menu-toggle" id="mobile-menu-toggle" aria-controls="tool-navigation" aria-expanded="false" aria-label="Открыть инструменты">
+                <span class="menu-icon" aria-hidden="true"><i></i><i></i><i></i></span>
+                <span>Меню</span>
+            </button>
+        </div>
         <div class="nav-caption">ИНСТРУМЕНТЫ</div>
-        <nav class="tool-nav" aria-label="Конвертеры">
+        <nav class="tool-nav" id="tool-navigation" aria-label="Конвертеры">
             @php($currentTool = $tool ?? 'favicon')
             <a class="nav-item {{ $currentTool === 'favicon' ? 'active' : '' }}" href="{{ route('favicon.index', absolute: false) }}" @if($currentTool === 'favicon') aria-current="page" @endif><span class="nav-icon">✦</span>Генератор фавиконок @if($currentTool === 'favicon')<span class="active-dot"></span>@endif</a>
             @foreach (['png-to-webp' => ['▧', 'PNG в WebP'], 'jpg-to-webp' => ['◈', 'JPG в WebP'], 'compress-images' => ['↘', 'Сжатие изображений']] as $key => $navigation)
@@ -33,6 +39,7 @@
         </div>
     </main>
 </div>
+<script src="/mobile-layout.js" defer></script>
 @yield('scripts')
 </body>
 </html>

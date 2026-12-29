@@ -18,8 +18,8 @@
             <span class="upload-icon" aria-hidden="true">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m-5 5 5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
             </span>
-            <span class="drop-title">Перетащите изображения сюда</span>
-            <span class="drop-subtitle">или <b>выберите файлы</b> на компьютере</span>
+            <span class="drop-title"><span class="desktop-upload-copy">Перетащите изображения сюда</span><span class="mobile-upload-copy">Выберите изображения</span></span>
+            <span class="drop-subtitle"><span class="desktop-upload-copy">или <b>выберите файлы</b> на компьютере</span><span class="mobile-upload-copy">Нажмите, чтобы открыть фото и файлы</span></span>
             <span class="file-limit">{{ $tool === 'compress-images' ? 'До 10 изображений' : $settings['source'] . ' · до 10 файлов' }} · 15 МБ каждый</span>
         </label>
         <div id="image-list-heading" class="image-list-heading" hidden><h3>Выбранные изображения</h3><button type="button" class="text-button" id="clear-images">Очистить список</button></div>

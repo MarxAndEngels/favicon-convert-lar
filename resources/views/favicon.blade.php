@@ -25,8 +25,8 @@
                         <span class="upload-icon" aria-hidden="true">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m-5 5 5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
                         </span>
-                        <span class="drop-title">Перетащите SVG сюда</span>
-                        <span class="drop-subtitle">или <b>выберите файл</b> на компьютере</span>
+                        <span class="drop-title"><span class="desktop-upload-copy">Перетащите SVG сюда</span><span class="mobile-upload-copy">Выберите SVG</span></span>
+                        <span class="drop-subtitle"><span class="desktop-upload-copy">или <b>выберите файл</b> на компьютере</span><span class="mobile-upload-copy">Нажмите, чтобы открыть файлы устройства</span></span>
                         <span class="file-limit">SVG · до 2 МБ</span>
                     </label>
                     <div class="selected-file" id="selected-file" hidden>
