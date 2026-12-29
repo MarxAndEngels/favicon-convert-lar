@@ -55,8 +55,8 @@
                     </section>
                     <section class="card social-card">
                         <div class="social-heading"><h2>Для социальных сетей</h2><span class="social-size">1200×630</span></div>
-                        <div class="social-sample"><div id="social-placeholder" class="social-placeholder"><span>✦</span><strong>Ваш логотип</strong></div><img id="social-logo" alt="Предпросмотр логотипа для социальных сетей" hidden></div>
-                        <div class="social-caption"><span><strong>preview.png</strong><small>Центрированный логотип</small></span><span class="check">✓</span></div>
+                        <div class="social-sample" aria-hidden="true"><div class="social-placeholder"><span>✦</span><strong>Ваш логотип</strong></div></div>
+                        <div class="social-caption"><span><strong>preview.png</strong><small>Центрированный логотип · автоматический фон</small></span><span class="check">✓</span></div>
                     </section>
                 </div>
             </div>
