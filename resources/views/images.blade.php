@@ -20,7 +20,7 @@
             </span>
             <span class="drop-title"><span class="desktop-upload-copy">Перетащите изображения сюда</span><span class="mobile-upload-copy">Выберите изображения</span></span>
             <span class="drop-subtitle"><span class="desktop-upload-copy">или <b>выберите файлы</b> на компьютере</span><span class="mobile-upload-copy">Нажмите, чтобы открыть фото и файлы</span></span>
-            <span class="file-limit">{{ $tool === 'compress-images' ? 'До 10 изображений' : $settings['source'] . ' · до 10 файлов' }} · 15 МБ каждый</span>
+            <span class="file-limit">До 10 изображений за один раз.<br>Максимальный размер каждого изображения — 15 МБ.</span>
         </label>
         <div id="image-list-heading" class="image-list-heading" hidden><h3>Выбранные изображения</h3><button type="button" class="text-button" id="clear-images">Очистить список</button></div>
         <div id="image-list" class="image-list" aria-live="polite"></div>
