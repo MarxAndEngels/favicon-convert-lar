@@ -89,6 +89,43 @@ class FaviconGeneratorTest extends TestCase
         ];
     }
 
+    #[DataProvider('previewLogoColors')]
+    public function test_preview_background_is_chosen_from_visible_logo_colors(string $color, string $theme, int $background): void
+    {
+        $svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 160"><rect x="30" y="40" width="240" height="80" fill="'.$color.'"/></svg>';
+
+        $response = $this->postJson(route('favicon.store'), [
+            'logo' => UploadedFile::fake()->createWithContent('logo.svg', $svg),
+            'domain' => 'example.com',
+        ]);
+
+        $response->assertOk()->assertHeader('X-Preview-Theme', $theme);
+        $path = $response->baseResponse->getFile()->getPathname();
+        $zip = new ZipArchive;
+        $this->assertTrue($zip->open($path));
+
+        try {
+            $preview = imagecreatefromstring($zip->getFromName('preview.png'));
+            $this->assertSame([1200, 630], [imagesx($preview), imagesy($preview)]);
+            $this->assertSame($background, imagecolorat($preview, 0, 0) & 0xFFFFFF);
+            $this->assertSame($background, imagecolorat($preview, 1199, 629) & 0xFFFFFF);
+            $this->assertSame(hexdec(ltrim($color, '#')), imagecolorat($preview, 600, 315) & 0xFFFFFF);
+        } finally {
+            $zip->close();
+            unlink($path);
+        }
+    }
+
+    public static function previewLogoColors(): array
+    {
+        return [
+            'white logo' => ['#ffffff', 'dark', 0x161824],
+            'light logo' => ['#f9edab', 'dark', 0x161824],
+            'black logo' => ['#171717', 'light', 0xFFFFFF],
+            'colored logo' => ['#c24d42', 'light', 0xFFFFFF],
+        ];
+    }
+
     public function test_it_rejects_unsafe_svg_and_invalid_domain(): void
     {
         $this->postJson(route('favicon.store'), [

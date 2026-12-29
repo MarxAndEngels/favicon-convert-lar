@@ -122,6 +122,7 @@ h2 { font-size: 16px; margin: 0; font-weight: 750; letter-spacing: -.35px; }
 .social-size { font-size: 10px; font-weight: 800; border-radius: 5px; padding: 5px 7px; background: #f1effb; color: #7d6bd5; }
 .social-sample { margin: 13px 0; width: 100%; aspect-ratio: 1200/630; border: 1px solid #e8e8f1; background: #fff; display: flex; justify-content: center; align-items: center; gap: 8px; border-radius: 9px; }
 .social-placeholder { display: flex; align-items: center; gap: 8px; }
+.social-sample.dark-preview, .selected-file img.dark-preview { background: #161824; border-color: #161824; }
 .social-sample img { max-width: 55%; max-height: 41.27%; object-fit: contain; }
 .social-sample span { background: #6f5cda; color: #fff; border-radius: 8px; display: grid; place-items: center; width: 27px; height: 27px; font-size: 17px; }
 .social-sample strong { color: #514a6a; font-size: 12px; letter-spacing: -.4px; }

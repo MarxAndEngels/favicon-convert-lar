@@ -16,6 +16,8 @@ class FaviconGenerator
 {
     private const SVG_NAMESPACE = 'http://www.w3.org/2000/svg';
 
+    private const DARK_PREVIEW_BACKGROUND = 0x161824;
+
     private const PNG_SIZES = [
         'apple-touch-icon-120x120-precomposed.png' => 120,
         'apple-touch-icon-120x120.png' => 120,
@@ -24,7 +26,8 @@ class FaviconGenerator
         'google-touch-icon.png' => 512,
     ];
 
-    public function generate(string $svg, string $name, string $domain): string
+    /** @return array{path: string, previewTheme: string} */
+    public function generate(string $svg, string $name, string $domain): array
     {
         [$document, $viewBox] = $this->parseSvg($svg);
         $source = $this->render($document, $viewBox);
@@ -36,11 +39,14 @@ class FaviconGenerator
 
         foreach ([192, 512] as $size) {
             $files["maskable_icon_{$size}.png"] = $this->png(
-                $this->fit($source, $size, $size, (int) floor($size * 0.56), (int) floor($size * 0.56), true)
+                $this->fit($source, $size, $size, (int) floor($size * 0.56), (int) floor($size * 0.56), 0xFFFFFF)
             );
         }
 
-        $files['preview.png'] = $this->png($this->fit($this->visibleContent($source), 1200, 630, 660, 260, true));
+        $previewLogo = $this->visibleContent($source);
+        $darkPreview = $this->needsDarkBackground($previewLogo);
+        $previewBackground = $darkPreview ? self::DARK_PREVIEW_BACKGROUND : 0xFFFFFF;
+        $files['preview.png'] = $this->png($this->fit($previewLogo, 1200, 630, 660, 260, $previewBackground));
         $files['favicon.ico'] = $this->ico($source);
         $files['favicon.svg'] = $this->squareSvg($document, $viewBox, true);
         $files['mask-icon.svg'] = $this->squareSvg($document, $viewBox, false);
@@ -54,7 +60,10 @@ class FaviconGenerator
             'start_url' => $domain,
         ], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR)."\n";
 
-        return $this->archive($files);
+        return [
+            'path' => $this->archive($files),
+            'previewTheme' => $darkPreview ? 'dark' : 'light',
+        ];
     }
 
     private function parseSvg(string $svg): array
@@ -176,15 +185,15 @@ class FaviconGenerator
         return $image;
     }
 
-    private function fit(GdImage $source, int $width, int $height, ?int $maxWidth = null, ?int $maxHeight = null, bool $white = false): GdImage
+    private function fit(GdImage $source, int $width, int $height, ?int $maxWidth = null, ?int $maxHeight = null, ?int $background = null): GdImage
     {
         $canvas = imagecreatetruecolor($width, $height);
         imagealphablending($canvas, false);
         imagesavealpha($canvas, true);
-        imagefill($canvas, 0, 0, $white
-            ? imagecolorallocate($canvas, 255, 255, 255)
-            : imagecolorallocatealpha($canvas, 0, 0, 0, 127));
-        imagealphablending($canvas, $white);
+        imagefill($canvas, 0, 0, $background === null
+            ? imagecolorallocatealpha($canvas, 0, 0, 0, 127)
+            : imagecolorallocate($canvas, ($background >> 16) & 255, ($background >> 8) & 255, $background & 255));
+        imagealphablending($canvas, $background !== null);
 
         $sourceWidth = imagesx($source);
         $sourceHeight = imagesy($source);
@@ -199,6 +208,46 @@ class FaviconGenerator
         );
 
         return $canvas;
+    }
+
+    private function needsDarkBackground(GdImage $logo): bool
+    {
+        $sample = $this->fit($logo, 96, 96);
+        $visibleWeight = 0.0;
+        $lightWeight = 0.0;
+        $darkWeight = 0.0;
+
+        for ($y = 0; $y < 96; $y++) {
+            for ($x = 0; $x < 96; $x++) {
+                $pixel = imagecolorat($sample, $x, $y);
+                $opacity = 1 - (($pixel >> 24) & 127) / 127;
+
+                if ($opacity < 0.1) {
+                    continue;
+                }
+
+                $luminance = 0.2126 * $this->linearColor(($pixel >> 16) & 255)
+                    + 0.7152 * $this->linearColor(($pixel >> 8) & 255)
+                    + 0.0722 * $this->linearColor($pixel & 255);
+
+                $visibleWeight += $opacity;
+
+                if ($luminance > 0.30) {
+                    $lightWeight += $opacity;
+                } elseif ($luminance < 0.14) {
+                    $darkWeight += $opacity;
+                }
+            }
+        }
+
+        return $lightWeight > $visibleWeight * 0.25 && $lightWeight > $darkWeight * 1.15;
+    }
+
+    private function linearColor(int $channel): float
+    {
+        $value = $channel / 255;
+
+        return $value <= 0.04045 ? $value / 12.92 : (($value + 0.055) / 1.055) ** 2.4;
     }
 
     private function visibleContent(GdImage $source): GdImage

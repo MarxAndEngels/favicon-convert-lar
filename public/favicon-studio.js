@@ -11,11 +11,15 @@ const downloadAgain = document.querySelector('#download-again');
 const preview = document.querySelector('#logo-preview');
 const socialLogo = document.querySelector('#social-logo');
 const socialPlaceholder = document.querySelector('#social-placeholder');
+const socialSample = socialLogo.closest('.social-sample');
+const socialCaption = document.querySelector('.social-caption small');
+const initialSocialCaption = socialCaption.textContent;
 
 let file = null;
 let previewUrl = null;
 let archiveUrl = null;
 let busy = false;
+let resolvedPreviewTheme = null;
 
 function showStatus(message, type = '') {
     status.textContent = message;
@@ -29,6 +33,62 @@ function clearArchive() {
     downloadAgain.hidden = true;
     downloadAgain.removeAttribute('href');
 }
+
+function applyPreviewTheme(theme) {
+    const dark = theme === 'dark';
+    socialSample.classList.toggle('dark-preview', dark);
+    preview.classList.toggle('dark-preview', dark);
+    socialCaption.textContent = theme
+        ? initialSocialCaption + ' · ' + (dark ? 'тёмный фон' : 'белый фон')
+        : initialSocialCaption;
+}
+
+function linearColor(channel) {
+    const value = channel / 255;
+    return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+}
+
+function detectPreviewTheme(image) {
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = 96;
+    const context = canvas.getContext('2d', {willReadFrequently: true});
+    if (!context || !image.naturalWidth || !image.naturalHeight) return 'light';
+
+    const scale = 96 / Math.max(image.naturalWidth, image.naturalHeight);
+    const width = Math.max(1, Math.round(image.naturalWidth * scale));
+    const height = Math.max(1, Math.round(image.naturalHeight * scale));
+    context.drawImage(image, (96 - width) / 2, (96 - height) / 2, width, height);
+
+    const data = context.getImageData(0, 0, 96, 96).data;
+    let visibleWeight = 0;
+    let lightWeight = 0;
+    let darkWeight = 0;
+
+    for (let index = 0; index < data.length; index += 4) {
+        const opacity = data[index + 3] / 255;
+        if (opacity < 0.1) continue;
+
+        const luminance = 0.2126 * linearColor(data[index])
+            + 0.7152 * linearColor(data[index + 1])
+            + 0.0722 * linearColor(data[index + 2]);
+
+        visibleWeight += opacity;
+
+        if (luminance > 0.30) lightWeight += opacity;
+        else if (luminance < 0.14) darkWeight += opacity;
+    }
+
+    return lightWeight > visibleWeight * 0.25 && lightWeight > darkWeight * 1.15 ? 'dark' : 'light';
+}
+
+socialLogo.addEventListener('load', () => {
+    if (!file || resolvedPreviewTheme) return;
+    try {
+        applyPreviewTheme(detectPreviewTheme(socialLogo));
+    } catch {
+        applyPreviewTheme(null);
+    }
+});
 
 function setFile(newFile) {
     if (busy || !newFile) return;
@@ -45,6 +105,8 @@ function setFile(newFile) {
     clearArchive();
     if (previewUrl) URL.revokeObjectURL(previewUrl);
     file = newFile;
+    resolvedPreviewTheme = null;
+    applyPreviewTheme(null);
     previewUrl = URL.createObjectURL(file);
     preview.src = previewUrl;
     socialLogo.src = previewUrl;
@@ -108,6 +170,12 @@ async function generateArchive() {
             throw new Error('Сервер не вернул архив. Попробуйте ещё раз.');
         }
 
+        const previewTheme = response.headers.get('X-Preview-Theme');
+        if (previewTheme === 'dark' || previewTheme === 'light') {
+            resolvedPreviewTheme = previewTheme;
+            applyPreviewTheme(previewTheme);
+        }
+
         archiveUrl = URL.createObjectURL(await response.blob());
         downloadAgain.href = archiveUrl;
         downloadAgain.hidden = false;
@@ -140,6 +208,8 @@ dropzone.addEventListener('drop', event => {
 remove.addEventListener('click', () => {
     if (busy) return;
     file = null;
+    resolvedPreviewTheme = null;
+    applyPreviewTheme(null);
     input.value = '';
     selectedFile.hidden = true;
     preview.removeAttribute('src');

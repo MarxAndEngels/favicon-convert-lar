@@ -12,13 +12,16 @@ class FaviconController extends Controller
     {
         $domain = $request->validated('domain');
 
-        $archive = $generator->generate(
+        $result = $generator->generate(
             $request->file('logo')->get(),
             parse_url($domain, PHP_URL_HOST),
             $domain,
         );
 
-        return response()->download($archive, 'favicons.zip', ['Cache-Control' => 'no-store'])
+        return response()->download($result['path'], 'favicons.zip', [
+            'Cache-Control' => 'no-store',
+            'X-Preview-Theme' => $result['previewTheme'],
+        ])
             ->deleteFileAfterSend(true);
     }
 }
