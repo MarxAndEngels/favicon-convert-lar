@@ -192,8 +192,8 @@ REGEX;
             ->acceptJson()
             ->withToken($token, 'token')
             ->withoutRedirecting()
-            ->connectTimeout(4)
-            ->timeout(12);
+            ->connectTimeout(10)
+            ->timeout(25);
     }
 
     private function checkResponse(Response $response): void

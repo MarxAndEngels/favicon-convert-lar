@@ -92,8 +92,18 @@ class GiteaController extends Controller
             }
 
             return response()->json($data)->header('Cache-Control', 'no-store');
-        } catch (ConnectionException) {
-            return response()->json(['message' => 'Не удалось подключиться к Gitea.'], 502);
+        } catch (ConnectionException $exception) {
+            preg_match('/cURL error (\d+)/i', $exception->getMessage(), $matches);
+            $code = (int) ($matches[1] ?? 0);
+            $message = match ($code) {
+                6 => 'Не удалось разрешить адрес сервера Gitea (DNS).',
+                7 => 'Не удалось установить сетевое соединение с Gitea.',
+                28 => 'Сервер Gitea не ответил за отведённое время.',
+                35, 60 => 'Не удалось установить защищённое HTTPS-соединение с Gitea.',
+                default => 'Не удалось подключиться к Gitea.',
+            };
+
+            return response()->json(['message' => $message, 'connection_error_code' => $code], 502);
         } catch (RuntimeException $exception) {
             return response()->json(['message' => $exception->getMessage()], 502);
         }
