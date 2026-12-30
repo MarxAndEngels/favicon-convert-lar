@@ -37,6 +37,9 @@
             cache: 'no-store',
         });
         const data = await response.json().catch(() => ({}));
+        if (response.status === 401) {
+            window.location.assign(form.dataset.loginUrl);
+        }
         if (!response.ok) {
             throw new Error(data.message || `Ошибка HTTP ${response.status}`);
         }

@@ -22,14 +22,12 @@ class GiteaController extends Controller
 
     public function show(): View
     {
-        $this->ensureLocalAccess();
 
         return view('gitea', ['tool' => 'gitea']);
     }
 
     public function index(): JsonResponse
     {
-        $this->ensureLocalAccess();
         $token = (string) config('services.gitea.token');
         if (! preg_match('/^[\x21-\x7e]{1,512}$/D', $token)) {
             return response()->json(['message' => 'Укажите GITEA_TOKEN в файле .env проекта.'], 422);
@@ -49,7 +47,6 @@ class GiteaController extends Controller
 
     public function repositories(Request $request, GiteaRepositoryScanner $scanner): JsonResponse
     {
-        $this->ensureLocalAccess();
         $data = $request->validate([
             'page' => ['required', 'integer', 'min:1'],
             'version' => ['sometimes', 'integer', 'in:2,3,4'],
@@ -65,7 +62,6 @@ class GiteaController extends Controller
 
     public function inspect(Request $request, GiteaRepositoryScanner $scanner): JsonResponse
     {
-        $this->ensureLocalAccess();
         $data = $request->validate([
             'repository' => ['required', 'string', 'max:255', 'regex:~^[a-zA-Z0-9_][\w.-]*/[\w.-]*nuxt-?[234](?!\d)[\w.-]*$~iD'],
             'refresh' => ['sometimes', 'boolean'],
@@ -152,10 +148,5 @@ class GiteaController extends Controller
     private function cacheKey(string $token, string $key): string
     {
         return 'gitea:'.hash('sha256', $token).':'.$key;
-    }
-
-    private function ensureLocalAccess(): void
-    {
-        abort_unless(app()->environment('local', 'testing'), 404);
     }
 }

@@ -324,6 +324,10 @@ footer > span:first-child { font-weight: 800; color: #88839e; }
 
 .gitea-intro { display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; }
 .gitea-host-link { color: #647087; display: inline-flex; gap: 8px; align-items: center; white-space: nowrap; font-size: 12px; font-weight: 650; padding: 9px 13px; border: 1px solid #e4e6ee; background: #fff; border-radius: 9px; }
+.gitea-access-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.gitea-logout { color: #647087; border: 1px solid #e4e6ee; background: #fff; padding: 9px 13px; border-radius: 9px; font-size: 12px; font-weight: 650; cursor: pointer; }
+.gitea-logout:hover { color: var(--purple); border-color: #bcb2f5; }
+.gitea-login { max-width: 440px; }
 .gitea-host-link:hover { color: var(--purple); border-color: #bcb2f5; }
 .gitea-host-dot { width: 7px; height: 7px; border-radius: 50%; background: #40aa82; }
 .gitea-search { margin-bottom: 18px; }

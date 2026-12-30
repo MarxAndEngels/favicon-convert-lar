@@ -16,6 +16,7 @@ return [
 
     'gitea' => [
         'token' => env('GITEA_TOKEN'),
+        'access_password' => env('GITEA_ACCESS_PASSWORD'),
     ],
 
     'postmark' => [

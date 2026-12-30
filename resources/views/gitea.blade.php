@@ -9,9 +9,17 @@
         <h1>Домены Gitea<span>.</span></h1>
         <p>Найдите нужный репозиторий Nuxt 2, 3 или 4 по адресу сайта.</p>
     </div>
+    <div class="gitea-access-actions">
     <a class="gitea-host-link" href="https://git.ri-advance.ru" target="_blank" rel="noopener noreferrer"><span class="gitea-host-dot"></span>git.ri-advance.ru <span aria-hidden="true">↗</span></a>
+        @unless(app()->isLocal())
+            <form method="post" action="{{ route('gitea.logout', absolute: false) }}">
+                @csrf
+                <button class="gitea-logout" type="submit">Выйти</button>
+            </form>
+        @endunless
+    </div>
 </section>
-<form id="gitea-form" class="card generator gitea-search" method="post" action="{{ route('gitea.repositories', absolute: false) }}" data-inspect-url="{{ route('gitea.inspect', absolute: false) }}" data-index-url="{{ route('gitea.index', absolute: false) }}">
+<form id="gitea-form" class="card generator gitea-search" method="post" action="{{ route('gitea.repositories', absolute: false) }}" data-inspect-url="{{ route('gitea.inspect', absolute: false) }}" data-index-url="{{ route('gitea.index', absolute: false) }}" data-login-url="{{ route('gitea.login', absolute: false) }}">
     @csrf
     <div class="gitea-search-heading">
         <label for="gitea-filter">Поиск по домену или репозиторию</label>

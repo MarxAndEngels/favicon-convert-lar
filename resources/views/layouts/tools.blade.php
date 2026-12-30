@@ -26,7 +26,7 @@
         <nav class="tool-nav" id="tool-navigation" aria-label="Инструменты">
             @php($currentTool = $tool ?? 'favicon')
             <a class="nav-item {{ $currentTool === 'favicon' ? 'active' : '' }}" href="{{ route('favicon.index', absolute: false) }}" @if($currentTool === 'favicon') aria-current="page" @endif><span class="nav-icon">✦</span>Генератор фавиконок @if($currentTool === 'favicon')<span class="active-dot"></span>@endif</a>
-            @if(app()->isLocal())
+            @if(app(\App\Services\GiteaAccess::class)->available())
                 <a class="nav-item {{ $currentTool === 'gitea' ? 'active' : '' }}" href="{{ route('gitea.show', absolute: false) }}" @if($currentTool === 'gitea') aria-current="page" @endif><span class="nav-icon">⌘</span>Домены Gitea @if($currentTool === 'gitea')<span class="active-dot"></span>@endif</a>
             @endif
             @foreach (['png-to-webp' => ['▧', 'PNG в WebP'], 'jpg-to-webp' => ['◈', 'JPG в WebP'], 'compress-images' => ['↘', 'Сжатие изображений']] as $key => $navigation)
