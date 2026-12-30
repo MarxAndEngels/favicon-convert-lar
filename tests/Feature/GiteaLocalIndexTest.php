@@ -21,6 +21,7 @@ class GiteaLocalIndexTest extends TestCase
             'database.connections.sqlite.database' => ':memory:',
             'cache.default' => 'array',
             'cache.limiter' => 'array',
+            'services.gitea.enabled' => true,
             'services.gitea.token' => self::TOKEN,
             'session.driver' => 'array',
         ]);

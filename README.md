@@ -48,7 +48,7 @@ docker compose exec app php artisan key:generate --show
 | LOG_CHANNEL | stderr |
 | SESSION_SECURE_COOKIE | true |
 
-Для защищённого доступа к поиску доменов Gitea добавьте в **Environment Variables** сервиса Render ещё две переменные:
+Для включения поиска доменов Gitea задайте `GITEA_ENABLED=true`. Для защищённого подключения к Gitea добавьте в **Environment Variables** сервиса Render ещё две переменные:
 
 | Переменная | Значение |
 |---|---|
@@ -64,7 +64,7 @@ docker compose exec app php artisan migrate
 docker compose exec app php artisan gitea:export
 ```
 
-Добавьте содержимое `storage/app/private/gitea-domains.json` в **Secret Files** Render под именем `gitea-domains.json`, установите `GITEA_PUBLIC_INDEX=true` и выполните деплой. В публичном режиме прямые запросы к API Gitea отключены. Для обновления списка снова выполните экспорт и замените Secret File. Сам файл и локальная база исключены из Git.
+Добавьте содержимое `storage/app/private/gitea-domains.json` в **Secret Files** Render под именем `gitea-domains.json`, установите `GITEA_ENABLED=true` и `GITEA_PUBLIC_INDEX=true` и выполните деплой. В публичном режиме прямые запросы к API Gitea отключены. Для обновления списка снова выполните экспорт и замените Secret File. Сам файл и локальная база исключены из Git.
 
 Точка проверки состояния — /up. Dockerfile содержит PHP, GD, ZIP и librsvg для растеризации SVG; архивы создаются во временной директории и удаляются после отправки.
 

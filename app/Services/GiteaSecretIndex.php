@@ -10,7 +10,7 @@ class GiteaSecretIndex
 {
     public function enabled(): bool
     {
-        return ! app()->isLocal() && (bool) config('services.gitea.public_index');
+        return ! app()->isLocal() && (bool) config('services.gitea.enabled') && (bool) config('services.gitea.public_index');
     }
 
     public function available(): bool

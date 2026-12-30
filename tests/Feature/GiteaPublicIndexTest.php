@@ -18,6 +18,7 @@ class GiteaPublicIndexTest extends TestCase
             ],
         ]));
         config([
+            'services.gitea.enabled' => true,
             'services.gitea.public_index' => true,
             'services.gitea.index_file' => $file,
             'services.gitea.token' => 'private-test-token',
@@ -38,6 +39,10 @@ class GiteaPublicIndexTest extends TestCase
                 ->assertDontSee('private-test-token');
             $this->postJson('/gitea/repositories', ['page' => 1])->assertNotFound();
             $this->postJson('/gitea/inspect', ['repository' => 'it/example-nuxt3'])->assertNotFound();
+            config(['services.gitea.enabled' => false]);
+            $this->get('/')->assertDontSee('Домены Gitea');
+            $this->get('/gitea')->assertNotFound();
+            $this->postJson('/gitea/index')->assertNotFound();
         } finally {
             unlink($file);
         }
@@ -48,6 +53,7 @@ class GiteaPublicIndexTest extends TestCase
     public function test_public_mode_without_uploaded_index_does_not_fall_back_to_private_gitea(): void
     {
         config([
+            'services.gitea.enabled' => true,
             'services.gitea.public_index' => true,
             'services.gitea.index_file' => sys_get_temp_dir().'/gitea-missing-'.uniqid(),
             'services.gitea.token' => 'private-test-token',

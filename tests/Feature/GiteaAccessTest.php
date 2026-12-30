@@ -87,6 +87,6 @@ class GiteaAccessTest extends TestCase
 
     private function configureGitea(): void
     {
-        config(['services.gitea.token' => 'test-token', 'services.gitea.access_password' => self::PASSWORD]);
+        config(['services.gitea.enabled' => true, 'services.gitea.token' => 'test-token', 'services.gitea.access_password' => self::PASSWORD]);
     }
 }

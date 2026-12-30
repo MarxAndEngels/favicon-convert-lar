@@ -15,6 +15,7 @@ return [
     */
 
     'gitea' => [
+        'enabled' => env('GITEA_ENABLED', false),
         'token' => env('GITEA_TOKEN'),
         'access_password' => env('GITEA_ACCESS_PASSWORD'),
         'public_index' => env('GITEA_PUBLIC_INDEX', false),

@@ -17,25 +17,22 @@ class GiteaAccess
 
     public function publicIndexAvailable(): bool
     {
-        return $this->secretIndex->available();
+        return (bool) config('services.gitea.enabled') && $this->secretIndex->available();
     }
 
     public function privateAccessAvailable(): bool
     {
-        return app()->isLocal() || (! $this->secretIndex->enabled() &&
-            strlen((string) config('services.gitea.access_password')) >= 12
+        return (bool) config('services.gitea.enabled') && (app()->isLocal() || (
+            ! $this->secretIndex->enabled()
+            && strlen((string) config('services.gitea.access_password')) >= 12
             && filled(config('services.gitea.token'))
-        );
+        ));
     }
 
     public function authorized(Request $request): bool
     {
-        if (app()->isLocal()) {
-            return true;
-        }
-
-        return $this->privateAccessAvailable()
-            && hash_equals($this->fingerprint(), (string) $request->session()->get(self::SESSION_KEY, ''));
+        return $this->privateAccessAvailable() && (app()->isLocal()
+            || hash_equals($this->fingerprint(), (string) $request->session()->get(self::SESSION_KEY, '')));
     }
 
     public function attempt(Request $request, string $password): bool
