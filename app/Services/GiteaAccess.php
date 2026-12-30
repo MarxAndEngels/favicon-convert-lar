@@ -8,9 +8,21 @@ class GiteaAccess
 {
     private const SESSION_KEY = 'gitea.access_fingerprint';
 
+    public function __construct(private GiteaSecretIndex $secretIndex) {}
+
     public function available(): bool
     {
-        return app()->isLocal() || (
+        return $this->publicIndexAvailable() || $this->privateAccessAvailable();
+    }
+
+    public function publicIndexAvailable(): bool
+    {
+        return $this->secretIndex->available();
+    }
+
+    public function privateAccessAvailable(): bool
+    {
+        return app()->isLocal() || (! $this->secretIndex->enabled() &&
             strlen((string) config('services.gitea.access_password')) >= 12
             && filled(config('services.gitea.token'))
         );
@@ -22,13 +34,13 @@ class GiteaAccess
             return true;
         }
 
-        return $this->available()
+        return $this->privateAccessAvailable()
             && hash_equals($this->fingerprint(), (string) $request->session()->get(self::SESSION_KEY, ''));
     }
 
     public function attempt(Request $request, string $password): bool
     {
-        if (! $this->available() || ! hash_equals((string) config('services.gitea.access_password'), $password)) {
+        if (! $this->privateAccessAvailable() || ! hash_equals((string) config('services.gitea.access_password'), $password)) {
             return false;
         }
 

@@ -224,7 +224,7 @@
             }
             setStatus(failed ? `Проверено ${completed} репозиториев. Ошибок: ${failed}.` : 'Список готов к поиску', failed ? 'error' : 'success');
         } catch (error) {
-            setStatus(error.message, 'error');
+            setStatus(repositories.size ? `Доступен сохранённый список. ${error.message}` : error.message, 'error');
         } finally {
             loading = false;
             progressTrack.hidden = true;
@@ -239,7 +239,12 @@
             for (const repo of index.repositories) repositories.set(repo.name, repo);
             if (index.fresh) {
                 render();
-                setStatus('Список готов к поиску', 'success');
+                if (index.source === 'secret_file') {
+                    const date = new Date(index.updated_at).toLocaleDateString('ru-RU');
+                    setStatus(`Список готов к поиску · данные от ${date}`, 'success');
+                } else {
+                    setStatus(index.source === 'local_database' ? 'Список из локальной базы готов к поиску' : 'Список готов к поиску', 'success');
+                }
                 return;
             }
         } catch (error) {

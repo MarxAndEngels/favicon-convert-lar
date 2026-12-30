@@ -57,6 +57,15 @@ docker compose exec app php artisan key:generate --show
 
 После сохранения и деплоя раздел `/gitea` доступен по паролю. При локальном запуске вход не требуется.
 
+Для публичного поиска по сохранённому списку сначала обновите локальный индекс Gitea, затем выполните:
+
+```bash
+docker compose exec app php artisan migrate
+docker compose exec app php artisan gitea:export
+```
+
+Добавьте содержимое `storage/app/private/gitea-domains.json` в **Secret Files** Render под именем `gitea-domains.json`, установите `GITEA_PUBLIC_INDEX=true` и выполните деплой. В публичном режиме прямые запросы к API Gitea отключены. Для обновления списка снова выполните экспорт и замените Secret File. Сам файл и локальная база исключены из Git.
+
 Точка проверки состояния — /up. Dockerfile содержит PHP, GD, ZIP и librsvg для растеризации SVG; архивы создаются во временной директории и удаляются после отправки.
 
 ## Генератор фавиконок

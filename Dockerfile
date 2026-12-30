@@ -34,6 +34,10 @@ RUN if [ "$INSTALL_DEV" = "true" ]; then \
     fi \
     && chown -R www-data:www-data storage bootstrap/cache
 
+COPY docker/start-app.sh /usr/local/bin/start-app
+RUN chmod 0755 /usr/local/bin/start-app
+CMD ["start-app"]
+
 EXPOSE 10000
 
 ENV SESSION_DRIVER=file \

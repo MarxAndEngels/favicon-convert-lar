@@ -17,6 +17,8 @@ return [
     'gitea' => [
         'token' => env('GITEA_TOKEN'),
         'access_password' => env('GITEA_ACCESS_PASSWORD'),
+        'public_index' => env('GITEA_PUBLIC_INDEX', false),
+        'index_file' => env('GITEA_INDEX_FILE', storage_path('app/private/gitea-domains.json')),
     ],
 
     'postmark' => [

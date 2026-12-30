@@ -2,10 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\GiteaLocalIndex;
 use App\Services\GiteaRepositoryScanner;
+use App\Services\GiteaSecretIndex;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\View\View;
 use RuntimeException;
@@ -26,23 +29,55 @@ class GiteaController extends Controller
         return view('gitea', ['tool' => 'gitea']);
     }
 
-    public function index(): JsonResponse
+    public function index(GiteaLocalIndex $localIndex, GiteaSecretIndex $secretIndex): JsonResponse
     {
+        if ($secretIndex->enabled()) {
+            try {
+                $snapshot = $secretIndex->read();
+
+                return $this->indexResponse($snapshot['repositories'], true, $snapshot['updated_at'], 'secret_file');
+            } catch (RuntimeException $exception) {
+                return response()->json(['message' => $exception->getMessage()], 422);
+            }
+        }
+
         $token = (string) config('services.gitea.token');
         if (! preg_match('/^[\x21-\x7e]{1,512}$/D', $token)) {
             return response()->json(['message' => 'Укажите GITEA_TOKEN в файле .env проекта.'], 422);
         }
 
-        $snapshotKey = $this->cacheKey($token, 'index:snapshot');
-        $repositories = $this->cachedIndex($token);
-        $fresh = $repositories !== null;
-        if ($fresh) {
-            Cache::put($snapshotKey, $repositories, self::SNAPSHOT_TTL);
-        } else {
-            $repositories = $this->searchableRepositories(Cache::get($snapshotKey, []));
+        $saved = $localIndex->read($token);
+        if ($saved !== null && Carbon::parse($saved['updated_at'])->greaterThan(now()->subSeconds(self::CACHE_TTL))) {
+            return $this->indexResponse($saved['repositories'], true, $saved['updated_at']);
         }
 
-        return response()->json(['repositories' => $repositories, 'fresh' => $fresh])->header('Cache-Control', 'no-store');
+        $snapshotKey = $this->cacheKey($token, 'index:snapshot');
+        $repositories = $this->cachedIndex($token);
+        if ($repositories !== null) {
+            Cache::put($snapshotKey, $repositories, self::SNAPSHOT_TTL);
+            $saved = $localIndex->store($token, $repositories);
+            if ($saved !== null) {
+                return $this->indexResponse($saved['repositories'], true, $saved['updated_at']);
+            }
+
+            return $this->indexResponse($repositories, true);
+        }
+
+        if ($saved !== null) {
+            return $this->indexResponse($saved['repositories'], false, $saved['updated_at']);
+        }
+
+        return $this->indexResponse(Cache::get($snapshotKey, []), false);
+    }
+
+    private function indexResponse(array $repositories, bool $fresh, ?string $updatedAt = null, ?string $source = null): JsonResponse
+    {
+        return response()->json([
+            'repositories' => $this->searchableRepositories($repositories),
+            'fresh' => $fresh,
+            'source' => $source ?? ($updatedAt !== null ? 'local_database' : 'cache'),
+            'updated_at' => $updatedAt,
+        ])->header('Cache-Control', 'no-store');
     }
 
     public function repositories(Request $request, GiteaRepositoryScanner $scanner): JsonResponse

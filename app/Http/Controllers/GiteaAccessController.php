@@ -11,7 +11,10 @@ class GiteaAccessController extends Controller
 {
     public function show(Request $request, GiteaAccess $access): Response|RedirectResponse
     {
-        abort_unless($access->available(), 404);
+        if ($access->publicIndexAvailable()) {
+            return redirect()->route('gitea.show');
+        }
+        abort_unless($access->privateAccessAvailable(), 404);
         if ($access->authorized($request)) {
             return redirect()->route('gitea.show');
         }
@@ -21,7 +24,7 @@ class GiteaAccessController extends Controller
 
     public function store(Request $request, GiteaAccess $access): RedirectResponse
     {
-        abort_unless($access->available(), 404);
+        abort_unless($access->privateAccessAvailable(), 404);
         $data = $request->validate(['password' => ['required', 'string', 'max:512']]);
         if (! $access->attempt($request, $data['password'])) {
             return back()->withErrors(['password' => 'Неверный пароль.']);
